@@ -18,6 +18,8 @@ go
 
 
 
+
+
 --Dimensions Exporation
 -----------------------------------------------------
 select distinct country from gold.dim_customers
@@ -170,6 +172,52 @@ on c.customer_key=f.customer_key
 group by c.country
 order by total_sold_items desc
 go
+
+----Ranking Analysis
+--Order the value of dimension by measure
+ --Rank [Dimesion] by Sum(measure)
+ ---------------------------------------------------
+
+ --Which 5 products generate the highrdt revenue?
+
+ --Solution 1
+select top (5) --Highest 5 filter
+p.product_name,
+Sum(f.sales_amount) as total_revenue
+from gold.fact_sales f
+left join gold.dim_products p
+on p.product_key=f.product_key
+group by p.product_name
+order by total_revenue desc
+go
+
+--Solution 2
+select * from(
+	select 
+	p.product_name,
+	Sum(f.sales_amount) as total_revenue,
+	row_number() over (order by Sum(f.sales_amount ) desc) as Rank_Products
+	from gold.fact_sales f
+	left join gold.dim_products p
+	on p.product_key=f.product_key
+	group by p.product_name
+) t
+where Rank_Products<=5
+
+
+
+ --what are the 5 worst-performing products in terms of sales ?
+
+ select top (5) --Highest 5 filter
+p.product_name,
+Sum(f.sales_amount) as total_revenue
+from gold.fact_sales f
+left join gold.dim_products p
+on p.product_key=f.product_key
+group by p.product_name
+order by total_revenue asc
+go
+
 
 
 
